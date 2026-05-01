@@ -1,8 +1,13 @@
 name: Build APK
 on: [push]
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    # This environment variable clears the deprecation warning
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    
     steps:
       - uses: actions/checkout@v4
 
@@ -17,7 +22,6 @@ jobs:
 
       - name: Build with Gradle
         run: |
-          # This finds where gradlew is, even if the zip folder name is different
           GRADLE_DIR=$(find . -name "gradlew" -exec dirname {} + | head -n 1)
           cd "$GRADLE_DIR"
           chmod +x gradlew
@@ -27,5 +31,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          # This path uses a wildcard to find the APK regardless of the folder name
           path: "**/build/outputs/apk/debug/*.apk"
